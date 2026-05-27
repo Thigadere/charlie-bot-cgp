@@ -1,0 +1,8 @@
+node_modules
+dist
+dist-app
+.DS_Store
+.env
+.env.local
+resources/ollama-bin/*
+!resources/ollama-bin/.gitkeep
