@@ -1,6 +1,6 @@
 {
   "name": "charlie-bot-cgp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Charlie Bot CGP — Génération de propositions d'investissement MIF2/DDA en local, 100% RGPD",
   "main": "electron/main.js",
   "type": "module",

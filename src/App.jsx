@@ -1,8 +1,12 @@
 import { useEffect, useState } from "react";
 import EmailCapture from "./screens/EmailCapture.jsx";
 import Setup from "./screens/Setup.jsx";
-import Form from "./screens/Form.jsx";
+import Home from "./screens/Home.jsx";
+import ProposalForm from "./screens/ProposalForm.jsx";
+import ConseilForm from "./screens/ConseilForm.jsx";
+import MeetingForm from "./screens/MeetingForm.jsx";
 import Library from "./screens/Library.jsx";
+import { getCachedClient } from "./lib/clientCache.js";
 
 const STORAGE_KEY = "charlie-cgp-lead";
 
@@ -17,21 +21,14 @@ export default function App() {
   useEffect(() => {
     (async () => {
       const lead = localStorage.getItem(STORAGE_KEY);
-      if (!lead) {
-        setScreen("email");
-        return;
-      }
+      if (!lead) return setScreen("email");
       const status = await window.charlie.status();
-      if (!status.running) {
-        setScreen("email");
-        return;
-      }
-      setScreen(status.hasModel ? "form" : "setup");
+      if (!status.running) return setScreen("email");
+      setScreen(status.hasModel ? "home" : "setup");
     })();
   }, []);
 
   if (fatalError) return <FatalScreen message={fatalError} />;
-
   if (screen === "loading") return <Splash message="Démarrage..." />;
 
   if (screen === "email") {
@@ -41,17 +38,34 @@ export default function App() {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(lead));
           window.charlie.submitLead(lead);
           const status = await window.charlie.status();
-          setScreen(status.hasModel ? "form" : "setup");
+          setScreen(status.hasModel ? "home" : "setup");
         }}
       />
     );
   }
 
-  if (screen === "setup") return <Setup onDone={() => setScreen("form")} />;
+  if (screen === "setup") return <Setup onDone={() => setScreen("home")} />;
 
-  if (screen === "library") return <Library onBack={() => setScreen("form")} />;
+  if (screen === "home") {
+    const cached = getCachedClient();
+    return (
+      <Home
+        onNavigate={(target) => setScreen(target)}
+        hasCachedClient={!!cached}
+        cachedClientName={cached ? `${cached.prenomClient || ""} ${cached.nomClient || ""}`.trim() : ""}
+      />
+    );
+  }
 
-  return <Form onOpenLibrary={() => setScreen("library")} />;
+  const goHome = () => setScreen("home");
+  const goLibrary = () => setScreen("library");
+
+  if (screen === "proposal") return <ProposalForm onBack={goHome} onOpenLibrary={goLibrary} />;
+  if (screen === "conseil") return <ConseilForm onBack={goHome} onOpenLibrary={goLibrary} />;
+  if (screen === "meeting") return <MeetingForm onBack={goHome} onOpenLibrary={goLibrary} />;
+  if (screen === "library") return <Library onBack={goHome} />;
+
+  return <Splash message="Écran inconnu" />;
 }
 
 function Splash({ message }) {

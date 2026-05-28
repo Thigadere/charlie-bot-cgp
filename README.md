@@ -63,13 +63,24 @@ charlie-bot-cgp/
 │   ├── storage.js      # CRUD bibliothèque produits (JSON)
 │   └── preload.cjs     # Bridge IPC sécurisé
 ├── src/
-│   ├── App.jsx         # Router (email → setup → form ↔ library)
+│   ├── App.jsx         # Router (email → setup → home → {proposal|conseil|meeting|library})
+│   ├── lib/
+│   │   ├── clientCache.js  # Mémoire de session des données client
+│   │   └── prompts.js      # System prompts centralisés (3 types de docs)
 │   ├── screens/
 │   │   ├── EmailCapture.jsx
-│   │   ├── Setup.jsx       # Téléchargement Mistral
-│   │   ├── Form.jsx        # Formulaire principal
-│   │   └── Library.jsx     # Bibliothèque produits
+│   │   ├── Setup.jsx          # Téléchargement Mistral
+│   │   ├── Home.jsx           # Écran d'accueil avec 4 cards
+│   │   ├── ProposalForm.jsx   # Proposition d'investissement
+│   │   ├── ConseilForm.jsx    # Fiche conseil DDA
+│   │   ├── MeetingForm.jsx    # Compte-rendu de RDV
+│   │   └── Library.jsx        # Bibliothèque produits
 │   └── components/
+│       ├── Header.jsx           # Header partagé
+│       ├── RgpdBanner.jsx       # Bandeau RGPD partagé
+│       ├── ClientSection.jsx    # Section client réutilisable
+│       ├── ExportButtons.jsx    # Boutons export (formats configurables)
+│       ├── Inputs.jsx           # Field, Select, TextArea, Section, Grid
 │       ├── ImportClient.jsx     # Modal import note/PDF client
 │       ├── ImportProduct.jsx    # Modal import/édition produit
 │       └── ProductPicker.jsx    # Menu "Ajouter un produit" (3 modes)
@@ -86,10 +97,9 @@ Le CGP peut ouvrir le dossier directement depuis l'écran bibliothèque (bouton 
 
 ## Roadmap
 
-- [x] v1.0 : MVP génération texte
-- [x] v1.1 : Import client (note/PDF), bibliothèque produits, import DICI
-- [x] v1.2 : Export natif .pptx (pptxgenjs), .docx (docx), .pdf (Electron printToPDF) ← actuel
-- [ ] v2 : Historique des propositions par client (SQLite local)
-- [ ] v3 : Templates personnalisables par cabinet (couleurs, logo upload, polices)
-- [ ] v4 : Signature électronique intégrée
-- [ ] v5 : Connexion CRM (Harvest, O2S, Manymore)
+- [x] v0.1 : MVP génération texte + export PPT/Word/PDF + import client/DICI + bibliothèque
+- [x] v0.2 : Usine à docs — Proposition + Fiche conseil DDA + Compte-rendu RDV, écran d'accueil, cache client de session ← actuel
+- [ ] v0.3 : Logo + charte cabinet uploadable, pré-remplissage cabinet auto, détection RAM
+- [ ] v0.4 : Historique client (SQLite local) + duplication d'anciens docs + recherche
+- [ ] v0.5 : Mémo vocal post-RDV (Whisper local) → CR + fiche conseil + propal en 5 min
+- [ ] v1.0 : Mode rigoureux MIF2 + hash horodaté (défense ACPR), templates par typologie client
